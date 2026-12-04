@@ -9,6 +9,8 @@
 #ifndef __HVLOADERP_H__
 #define __HVLOADERP_H__
 
+#include <Protocol/MemoryAttribute.h>
+
 //
 // -------------------------------------------------------------------- Defines
 //
@@ -103,6 +105,24 @@ typedef struct  {
     VOID                  *Hash;
     VOID                  *Context;
 } EFI_SHIM_LOCK_GUID_PROTOCOL;
+
+//
+// Private page allocation and permissions to restore before freeing it.
+//
+typedef struct {
+  EFI_MEMORY_ATTRIBUTE_PROTOCOL *MemoryAttr;
+  EFI_PHYSICAL_ADDRESS          Base;
+  UINTN                         Pages;
+  UINT64                        OriginalAttributes;
+} HVL_IMAGE_BUFFER;
+
+//
+// File contents and byte length used by the PE/COFF image reader.
+//
+typedef struct {
+  VOID  *Data;
+  UINTN Size;
+} HVL_IMAGE_FILE;
 
 
 //
