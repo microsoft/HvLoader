@@ -12,6 +12,7 @@
 #include <Library/PcdLib.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
+#include <Library/CacheMaintenanceLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PeCoffLib.h>
@@ -847,7 +848,7 @@ HvlValidateImageLayout (
 
   Header = (EFI_IMAGE_NT_HEADERS64 *)((UINT8 *)File->Data + Offset);
   if ((Header->Signature != EFI_IMAGE_NT_SIGNATURE) ||
-      (Header->FileHeader.Machine != IMAGE_FILE_MACHINE_X64) ||
+      !EFI_IMAGE_MACHINE_TYPE_SUPPORTED(Header->FileHeader.Machine) ||
       (Header->OptionalHeader.Magic != EFI_IMAGE_NT_OPTIONAL_HDR64_MAGIC) ||
       !CHECK_FLAG(Header->OptionalHeader.DllCharacteristics, IMAGE_DLLCHARACTERISTICS_NX_COMPAT) ||
       (Context->SectionAlignment < EFI_PAGE_SIZE) ||
@@ -1094,6 +1095,15 @@ HvlLoadPeCoffImage (
     Status = EFI_SECURITY_VIOLATION;
     goto Done;
   }
+
+  //
+  // Make relocated instructions visible before handing off to the payload.
+  //
+
+  InvalidateInstructionCacheRange(
+    (VOID *)(UINTN)ImageBuffer->Base,
+    (UINTN)ImageContext.ImageSize
+    );
 
   //
   // Apply and verify the final section permissions after relocation.

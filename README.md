@@ -34,8 +34,8 @@ running from the root location of edk2:
 3. _popd_
 4. Add HvLoader to MdeModulePkg:
    * Edit _MdeModulePkg/MdeModulePkg.dsc_
-   * Add _MdeModulePkg/Application/HvLoader/HvLoader.inf_ in the [Components] section, for example:        
-     **[Components]**   
+   * For x86-64, add _MdeModulePkg/Application/HvLoader/HvLoader.inf_ in the [Components.X64] section, for example:
+     **[Components.X64]**
         MdeModulePkg/Application/HelloWorld/HelloWorld.inf
         **MdeModulePkg/Application/HvLoader/HvLoader.inf**
         MdeModulePkg/Application/DumpDynPcd/DumpDynPcd.inf
@@ -48,6 +48,35 @@ running from the root location of edk2:
    _Build/MdeModule/DEBUG_GCC5/X64/HvLoader.efi_   
    or   
    _Build/MdeModule/RELEASE_GCC5/X64/HvLoader.efi_   
+
+### Cross-compiling for ARM64 on x86-64
+
+Use an AArch64 GCC cross-toolchain (`gcc-aarch64-linux-gnu` on Azure Linux).
+Add the following entry to the existing `[Components.AARCH64]` section of
+`MdeModulePkg/MdeModulePkg.dsc`. The ARM cache library synchronizes the
+relocated payload instructions before execution.
+
+```ini
+  MdeModulePkg/Application/HvLoader/HvLoader.inf {
+    <LibraryClasses>
+      CacheMaintenanceLib|ArmPkg/Library/ArmCacheMaintenanceLib/ArmCacheMaintenanceLib.inf
+      ArmLib|MdePkg/Library/ArmLib/ArmBaseLib.inf
+  }
+```
+
+From the EDK2 root:
+
+```bash
+source edksetup.sh
+export GCC_AARCH64_PREFIX=aarch64-linux-gnu-
+build -a AARCH64 -t GCC -b DEBUG -b RELEASE -n 4 \
+  -p MdeModulePkg/MdeModulePkg.dsc \
+  -m MdeModulePkg/Application/HvLoader/HvLoader.inf
+```
+
+The outputs are `Build/MdeModule/DEBUG_GCC/AARCH64/HvLoader.efi` and
+`Build/MdeModule/RELEASE_GCC/AARCH64/HvLoader.efi`. Use ARM64 UEFI firmware
+and an ARM64 payload; the loader calls the payload natively.
 
 ## Signing HvLoader.efi
 HvLoader.efi needs to be signed for secure boot.
