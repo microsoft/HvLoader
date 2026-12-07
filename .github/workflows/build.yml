@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EDK2_TAG: edk2-stable202505
+
+jobs:
+  build:
+    name: ${{ matrix.arch }} ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ X64, AARCH64 ]
+        target: [ DEBUG, RELEASE ]
+
+    steps:
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential uuid-dev nasm python3 gcc-aarch64-linux-gnu
+
+      - name: Check out EDK2
+        uses: actions/checkout@v4
+        with:
+          repository: tianocore/edk2
+          ref: ${{ env.EDK2_TAG }}
+          path: edk2
+          submodules: recursive
+
+      - name: Check out HvLoader
+        uses: actions/checkout@v4
+        with:
+          path: edk2/MdeModulePkg/Application/HvLoader
+
+      - name: Build BaseTools
+        working-directory: edk2
+        run: make -C BaseTools -j"$(nproc)"
+
+      - name: Build HvLoader.efi
+        working-directory: edk2
+        env:
+          GCC5_AARCH64_PREFIX: aarch64-linux-gnu-
+        run: |
+          source edksetup.sh
+          build -a ${{ matrix.arch }} -t GCC5 -b ${{ matrix.target }} \
+                -p MdeModulePkg/Application/HvLoader/HvLoader.dsc
+
+      - name: Upload HvLoader.efi
+        uses: actions/upload-artifact@v4
+        with:
+          name: HvLoader-${{ matrix.arch }}-${{ matrix.target }}
+          path: edk2/Build/HvLoader/${{ matrix.target }}_GCC5/${{ matrix.arch }}/HvLoader.efi
+          if-no-files-found: error

@@ -32,22 +32,18 @@ running from the root location of edk2:
 1. _pushd MdeModulePkg/Application_
 2. _git clone https://github.com/asherkariv/HvLoader.git_
 3. _popd_
-4. Add HvLoader to MdeModulePkg:
-   * Edit _MdeModulePkg/MdeModulePkg.dsc_
-   * Add _MdeModulePkg/Application/HvLoader/HvLoader.inf_ in the [Components] section, for example:        
-     **[Components]**   
-        MdeModulePkg/Application/HelloWorld/HelloWorld.inf
-        **MdeModulePkg/Application/HvLoader/HvLoader.inf**
-        MdeModulePkg/Application/DumpDynPcd/DumpDynPcd.inf
-        MdeModulePkg/Application/MemoryProfileInfo/MemoryProfileInfo.inf
-        ...
+4. Build HvLoader.efi with its own platform description, _HvLoader.dsc_ (no changes to _MdeModulePkg.dsc_ are needed):   
+   _build -a X64 -t GCC5 -p MdeModulePkg/Application/HvLoader/HvLoader.dsc_   
+   or, for AARCH64 (when cross-compiling, set _GCC5_AARCH64_PREFIX_, e.g. to _aarch64-linux-gnu-_):   
+   _build -a AARCH64 -t GCC5 -p MdeModulePkg/Application/HvLoader/HvLoader.dsc_
+5. Based on your target configuration (DEBUG/RELEASE) and architecture, HvLoader.efi is produced at 
+   _Build/HvLoader/&lt;DEBUG|RELEASE&gt;_GCC5/&lt;X64|AARCH64&gt;/HvLoader.efi_   
 
-5. Build HvLoder.efi:   
-   _build -p MdeModulePkg/MdeModulePkg.dsc -m MdeModulePkg/Application/HvLoader/HvLoader.inf_
-6. Based on your target configuration (DEBUG/RELEASE), HvLoader.efi is produced at 
-   _Build/MdeModule/DEBUG_GCC5/X64/HvLoader.efi_   
-   or   
-   _Build/MdeModule/RELEASE_GCC5/X64/HvLoader.efi_   
+On AARCH64, HvLoader.efi must invalidate the instruction cache after loading the hypervisor loader binary.
+_HvLoader.dsc_ maps _CacheMaintenanceLib_ to ArmPkg's implementation for that, since MdePkg's
+_BaseCacheMaintenanceLib_ is a stub on ARM.
+
+The [Build workflow](.github/workflows/build.yml) builds X64 and AARCH64, DEBUG and RELEASE, against a pinned EDK2 release.
 
 ## Signing HvLoader.efi
 HvLoader.efi needs to be signed for secure boot.

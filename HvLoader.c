@@ -12,6 +12,7 @@
 #include <Library/PcdLib.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
+#include <Library/CacheMaintenanceLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PeCoffLib.h>
@@ -503,6 +504,15 @@ HvlLoadPeCoffImage (
     Print(L"Error: PeCoffLoaderRelocateImage failed, status %d!\r\n", Status);
     goto Done;
   }
+
+  //
+  // The image was written through the data cache. Architectures without
+  // coherent instruction caches (e.g. AARCH64) need the instruction cache
+  // invalidated before any of this code runs. This is a no-op on X64.
+  //
+
+  InvalidateInstructionCacheRange((VOID *)(UINTN)ImageContext.ImageAddress,
+                                  (UINTN)ImageContext.ImageSize);
 
   LoadedImageInfo->Version          = HVL_VERSION;
   LoadedImageInfo->Size             = sizeof(*LoadedImageInfo);
