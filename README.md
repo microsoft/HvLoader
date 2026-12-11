@@ -30,7 +30,7 @@ HvLoader.efi lives as an application in MdeModulePkg, i.e. <edk2>/MdeModulePkg/A
 After a successful build of EDK2, you can build HvLoader.efi following the steps below,   
 running from the root location of edk2:
 1. _pushd MdeModulePkg/Application_
-2. _git clone https://github.com/asherkariv/HvLoader.git_
+2. _git clone https://github.com/microsoft/HvLoader.git_
 3. _popd_
 4. Build HvLoader.efi with its own platform description, _HvLoader.dsc_ (no changes to _MdeModulePkg.dsc_ are needed):   
    _build -a X64 -t GCC5 -p MdeModulePkg/Application/HvLoader/HvLoader.dsc_   

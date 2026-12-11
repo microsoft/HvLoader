@@ -463,6 +463,17 @@ HvlLoadPeCoffImage (
   }
 
   //
+  // PeCoffLib can load images for other architectures, but the payload's
+  // entry point is called directly, so it must be native.
+  //
+
+  if (!EFI_IMAGE_MACHINE_TYPE_SUPPORTED(ImageContext.Machine)) {
+    Print(L"Error: Unsupported image machine type 0x%x!\r\n", ImageContext.Machine);
+    Status = EFI_UNSUPPORTED;
+    goto Done;
+  }
+
+  //
   // Allocate Memory for the image.
   // We use memory type of HVL_IMAGE_MEMORY_TYPE, and save it in the loaded
   // image information. HV loader DLL can mark these pages as 
