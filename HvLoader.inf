@@ -26,7 +26,7 @@
 #
 # The following information is for reference only and not required by the build tools.
 #
-# VALID_ARCHITECTURES            = X64
+# VALID_ARCHITECTURES            = X64 AARCH64
 #
 
 [Sources]
@@ -45,6 +45,7 @@
   PcdLib
   PeCoffLib
   PeCoffGetEntryPointLib
+  CacheMaintenanceLib
 
 [FeaturePcd]
 #  gEfiMdeModulePkgTokenSpaceGuid.PcdHvLoaderPrintEnable   ## CONSUMES

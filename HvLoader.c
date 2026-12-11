@@ -12,6 +12,7 @@
 #include <Library/PcdLib.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
+#include <Library/CacheMaintenanceLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/PeCoffLib.h>
@@ -462,6 +463,17 @@ HvlLoadPeCoffImage (
   }
 
   //
+  // PeCoffLib can load images for other architectures, but the payload's
+  // entry point is called directly, so it must be native.
+  //
+
+  if (!EFI_IMAGE_MACHINE_TYPE_SUPPORTED(ImageContext.Machine)) {
+    Print(L"Error: Unsupported image machine type 0x%x!\r\n", ImageContext.Machine);
+    Status = EFI_UNSUPPORTED;
+    goto Done;
+  }
+
+  //
   // Allocate Memory for the image.
   // We use memory type of HVL_IMAGE_MEMORY_TYPE, and save it in the loaded
   // image information. HV loader DLL can mark these pages as 
@@ -503,6 +515,15 @@ HvlLoadPeCoffImage (
     Print(L"Error: PeCoffLoaderRelocateImage failed, status %d!\r\n", Status);
     goto Done;
   }
+
+  //
+  // The image was written through the data cache. Architectures without
+  // coherent instruction caches (e.g. AARCH64) need the instruction cache
+  // invalidated before any of this code runs. This is a no-op on X64.
+  //
+
+  InvalidateInstructionCacheRange((VOID *)(UINTN)ImageContext.ImageAddress,
+                                  (UINTN)ImageContext.ImageSize);
 
   LoadedImageInfo->Version          = HVL_VERSION;
   LoadedImageInfo->Size             = sizeof(*LoadedImageInfo);
