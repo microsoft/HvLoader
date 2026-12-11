@@ -29,7 +29,7 @@ jobs:
           sudo apt-get install -y build-essential uuid-dev nasm python3 gcc-aarch64-linux-gnu
 
       - name: Check out EDK2
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: tianocore/edk2
           ref: ${{ env.EDK2_TAG }}
@@ -37,7 +37,7 @@ jobs:
           submodules: recursive
 
       - name: Check out HvLoader
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: edk2/MdeModulePkg/Application/HvLoader
 
@@ -55,7 +55,7 @@ jobs:
                 -p MdeModulePkg/Application/HvLoader/HvLoader.dsc
 
       - name: Upload HvLoader.efi
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: HvLoader-${{ matrix.arch }}-${{ matrix.target }}
           path: edk2/Build/HvLoader/${{ matrix.target }}_GCC5/${{ matrix.arch }}/HvLoader.efi
